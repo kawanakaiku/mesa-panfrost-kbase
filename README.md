@@ -1,0 +1,71 @@
+# mesa-panfrost-kbase
+
+Mesa の panfrost (Arm の Mali の OpenGL・GLES ドライバー) を、Android の Mali の公式カーネルドライバー
+(kbase、`/dev/mali0`) の上で動くように組んだもの。Hangover (Android で Windows のプログラムを動かすアプリ) の
+「ダウンロードの部品」として配る。
+
+この repo に置くのは、元の場所・パッチ・組み方の手順だけ。組んだ so は release の資産 (zip) にする。
+
+## 中身 (release の zip)
+
+`mesa-panfrost-kbase-<版>-arm64.zip` の中の `mesa-panfrost-kbase-<版>/`:
+
+| ファイル | 中身 |
+|---|---|
+| `libEGL_panfrost.so` | Mesa の EGL (surfaceless、Android の窓に描く直しあり)。`libgallium_panfrost.so` を同じ場所から読む (DT_RUNPATH `$ORIGIN`) |
+| `libgallium_panfrost.so` | Mesa の gallium (panfrost だけ) と OpenGL・GLES の本体 (約 21MB) |
+| `LICENSE-mesa.rst` | Mesa のライセンス (主に MIT) |
+| `BUILD-INFO.txt` | 元の commit、組んだ道具、各 so の sha256 |
+
+依存は Android の `liblog`・`libnativewindow`・`libm`・`libdl`・`libc` だけ。
+Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていない。
+
+## 対象
+
+- Arm の kbase の Job Manager (JM) の版 (`KBASE_IOCTL_VERSION_CHECK` が UK 11.x) を持つ端末。確かめたのは
+  Mali-T880 (Midgard、kbase r26p0 = UK 11.11、Android 9) の 1 台だけ。
+  - 移植の元は r32p1 (UK 11.31) 向け。11.11〜11.31 の間は、VERSION_CHECK で返った版で、
+    MEM_EXEC_INIT の有無と job の atom の形 (48・64 バイト) を切り替える (patches/0001)。
+  - CSF の kbase (Mali-G310・G610 など、UK 1.x) には対応しない。
+- API 28 (Android 9) の emutls で組んでいるので、Android 9 から読める。
+  Android 10 以降でも、アプリのデータに置いた so は `dlopen` (mmap の実行) で読める
+  (Android 10 から止められるのは、アプリのデータのファイルの execve と、書き換えた所の実行 (execmod))。
+
+## 元とパッチ
+
+- 元: https://github.com/JimVulkan/mali-panfrost の commit `8af067e0a48a977334838c97f4a992bbfa100f69`
+  (Mesa 26.3.0-devel に kbase の層 `src/panfrost/lib/kmod/kbase_kmod.c` を足した移植、MIT)。`config.sh` に書いてある。
+- `patches/` (Hangover の調べ `docs/research/a80panfrost` で作ったもの):
+  1. `0001` kbase: UK 11.11 (r26p0、Midgard T880) に合わせる (VERSION_CHECK の返りの版、MEM_EXEC_INIT、48 バイトの atom)。API 28 (emutls) で組めるように直す。
+  2. `0002` panfrost/v5 (Midgard): スレッドの記憶域の指し先を 2 語から 64 ビットで組む (kbase の SAME_VA の番地は 4GB を超える)。
+  3. `0003` kbase: 取り込んだ dma-buf (窓の画像) を STICKY_RESOURCE_MAP で GPU に写したままにする (r22・r26 の kbase は job の間しか写さない)。
+  4. `0004` egl/surfaceless: Android の窓 (ANativeWindow) に描く。
+  5. `0005` egl/surfaceless: 窓の交換を別のスレッドで行う形を選べるようにする (`HANGOVER_EGL_WINDOW_ASYNC=1`、既定は同期)。
+
+## 組み方
+
+```sh
+NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所> [<出力の場所>]]
+```
+
+- 要るもの: Android NDK r30、LLVM 22 (llvm-config と clang の lib)、libclc 22、LLVMSPIRVLib 22 (SPIRV-LLVM-Translator)、
+  meson・ninja、python3 の mako・yaml・packaging、bison・flex、patchelf、zip、git、pkg-config。
+  Debian sid の deb (`llvm-22-dev libclang-22-dev libclang-cpp22-dev libclc-22-dev libllvmspirvlib-22-dev`) でそろう。
+- 手順 (`build.sh`):
+  1. 元の commit を取り、`patches/` を当てる。
+  2. PC 用の道具 (`mesa_clc`・`vtn_bindgen2`・`panfrost_compile`) を PC の LLVM で組む (panfrost の内部のシェーダーの事前コンパイル用)。
+  3. 端末用に `aarch64-linux-android28-clang` で組む (`-Dgallium-drivers=panfrost -Dplatforms= -Degl-native-platform=surfaceless -Dllvm=disabled`)。
+  4. strip し、名前を `libEGL_panfrost.so`・`libgallium_panfrost.so` に変えて (Hangover の Mesa と分ける) zip にする。
+- GitHub Actions (`.github/workflows/build.yml`) が Debian sid のコンテナーで同じ `build.sh` を流す。`v<版>` のタグでは release を作る。
+
+## 使い方 (Hangover)
+
+Hangover の「部品の追加」に `panfrost` として出る (対象の端末だけ)。入れるとアプリのデータの
+`files/components/panfrost/` に置かれ、OpenGL の選びに `panfrost` が出る。
+Wine の OpenGL は `WINE_EGL_LIBRARY`・`WINE_GL_LIBRARY` にこの `libEGL_panfrost.so` の絶対の道を入れて読む
+(`MESA_LOADER_DRIVER_OVERRIDE=panfrost`、`MESA_KBASE_NODE=/dev/mali0`)。
+
+## ライセンス
+
+- この repo のスクリプト・ワークフロー・パッチ: MIT (`LICENSE`)。
+- 配布の so: Mesa のライセンス (主に MIT、zip の `LICENSE-mesa.rst`)。
