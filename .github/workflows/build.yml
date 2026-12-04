@@ -23,7 +23,7 @@ jobs:
             ca-certificates git curl unzip zip patchelf pkg-config bison flex ninja-build meson \
             python3 python3-mako python3-yaml python3-packaging python3-ply \
             llvm-22-dev libclang-22-dev libclang-cpp22-dev clang-22 libclc-22-dev \
-            libllvmspirvlib-22-dev llvm-spirv-22 spirv-tools glslang-tools \
+            libllvmspirvlib-22-dev llvm-spirv-22 spirv-tools spirv-tools-dev glslang-tools cmake \
             libelf-dev zlib1g-dev libexpat1-dev gcc g++ file binutils
       - uses: actions/checkout@v4
       - name: NDK r30 を取る
