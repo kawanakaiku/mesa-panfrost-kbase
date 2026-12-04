@@ -58,6 +58,16 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
   4. strip し、名前を `libEGL_panfrost.so`・`libgallium_panfrost.so` に変えて (Hangover の Mesa と分ける) zip にする。
 - GitHub Actions (`.github/workflows/build.yml`) が Debian sid のコンテナーで同じ `build.sh` を流す。`v<版>` のタグでは release を作る。
 
+## 配布の物 (release)
+
+| 版 | zip | sha256 | 組んだ所 |
+|---|---|---|---|
+| [v26.3.0-kbase1](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase1) | `mesa-panfrost-kbase-26.3.0-kbase1-arm64.zip` (5,183,439 B) | `9185b32149b8f87030b6e6caca79aecd9f21300358aeb78df3746991cc144cfc` | GitHub Actions ([run 47424129563](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47424129563)、Debian sid・LLVM 22.1.8・NDK r30) |
+
+- release の zip は Actions で組んだもの (PC で組んだものは上げていない)。
+- 中の so の sha256 は zip の `BUILD-INFO.txt` にある。`libEGL_panfrost.so` は組むたびに同じ (`c00527bc…`)。
+  `libgallium_panfrost.so` は組むたびに少し違う (同じ手順の Actions の 2 回・PC で 3 通り)。Hangover は zip の sha256 で照らす。
+
 ## 使い方 (Hangover)
 
 Hangover の「部品の追加」に `panfrost` として出る (対象の端末だけ)。入れるとアプリのデータの
