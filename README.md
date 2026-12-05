@@ -72,10 +72,11 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
 
 | 版 | zip | sha256 | 組んだ所 |
 |---|---|---|---|
+| [v26.3.0-kbase2](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase2) | `mesa-panfrost-kbase-26.3.0-kbase2-arm64.zip` (5,192,622 B) | `9ebd8c810384b10ced2746754fd9a8ceb644a2ea29f8efc0147c55b86965f067` | GitHub Actions ([run 47515248361](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47515248361)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase1](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase1) | `mesa-panfrost-kbase-26.3.0-kbase1-arm64.zip` (5,183,439 B) | `9185b32149b8f87030b6e6caca79aecd9f21300358aeb78df3746991cc144cfc` | GitHub Actions ([run 47424129563](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47424129563)、Debian sid・LLVM 22.1.8・NDK r30) |
 
 - release の zip は Actions で組んだもの (PC で組んだものは上げていない)。
-- 中の so の sha256 は zip の `BUILD-INFO.txt` にある。`libEGL_panfrost.so` は組むたびに同じ (`c00527bc…`)。
+- 中の so の sha256 は zip の `BUILD-INFO.txt` にある。`libEGL_panfrost.so` は組むたびに同じ (kbase1 `c00527bc…`、kbase2 `abecb652…`)。
   `libgallium_panfrost.so` は組むたびに少し違う (同じ手順の Actions の 2 回・PC で 3 通り)。Hangover は zip の sha256 で照らす。
 
 ## 使い方 (Hangover)
