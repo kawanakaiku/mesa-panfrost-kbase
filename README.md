@@ -14,6 +14,8 @@ Mesa の panfrost (Arm の Mali の OpenGL・GLES ドライバー) を、Android
 |---|---|
 | `libEGL_panfrost.so` | Mesa の EGL (surfaceless、Android の窓に描く直しあり)。`libgallium_panfrost.so` を同じ場所から読む (DT_RUNPATH `$ORIGIN`) |
 | `libgallium_panfrost.so` | Mesa の gallium (panfrost だけ) と OpenGL・GLES の本体 (約 21MB) |
+| `libd3dadapter9_panfrost.so` | Gallium Nine (Direct3D 9) の d3dadapter9。panfrost を中に持つ (約 15MB)。Wine の d3d9nine が読む (kbase3 から) |
+| `libd3d11_panfrost.so` | Hangover の Mesa の D3D10/11 の gallium の frontend。panfrost を中に持つ (約 17MB)。Wine の d3d11gallium が読む (kbase3 から) |
 | `LICENSE-mesa.rst` | Mesa のライセンス (主に MIT) |
 | `BUILD-INFO.txt` | 元の commit、組んだ道具、各 so の sha256 |
 
@@ -51,6 +53,14 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   9. `0009` egl/surfaceless・panfrost: 交換した窓の buffer の中身を捨てる (EGL_BUFFER_DESTROYED)。次のコマの初めに前のコマを読み直さない
      (`HANGOVER_EGL_WINDOW_DISCARD=0` で前の形)。
   10. `0010` panfrost/midgard: 展開すると分岐が消えるループは 128 回まで展開する (`max_unroll_iterations_aggressive`)。
+- 版 kbase3 で足したもの (Hangover の調べ `docs/research/a80gs`。Mali-T880 で Direct3D 9 (Nine)・Direct3D 11 (FL 10_1) を描く):
+  11. `0011` panfrost: geometry shader の真似 (vertex → compute → tiler) を Midgard (v5) にも。テッセレーションは v6・v7 のまま。
+  12. `0012` panfrost/kbase: 共有の BO を dma-buf (`/dev/dma_heap/system` か ION) から取って export できるようにする (Nine の present の buffer を Wine に渡す)。
+      `PAN_KBASE_SHARED_DMABUF=0` で止める。
+  13. `0013` gallium: Hangover の Mesa から Nine と D3D10/11 の frontend を持ってくる (`D3D11FE_FL10_NO_GS=1` で GS の段なしでも FL 10_0)。
+  14. `0014` panfrost/midgard: GS の真似の compute shader の直し (T880)。LD/ST のアドレス引数を使う直前に写す、64 ビットの写し、
+      NIR register の store の写し、GS の draw の stack の大きさ。
+  15. `0015` d3d11: driver が BC (DXT) を読めないとき RGBA8 に展開して真似る、DSV なしの DSA、GLSL の型の表の参照。
 
 ## 組み方
 
@@ -65,7 +75,8 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
   1. 元の commit を取り、`patches/` を当てる。
   2. PC 用の道具 (`mesa_clc`・`vtn_bindgen2`・`panfrost_compile`) を PC の LLVM で組む (panfrost の内部のシェーダーの事前コンパイル用)。
   3. 端末用に `aarch64-linux-android28-clang` で組む (`-Dgallium-drivers=panfrost -Dplatforms= -Degl-native-platform=surfaceless -Dllvm=disabled`)。
-  4. strip し、名前を `libEGL_panfrost.so`・`libgallium_panfrost.so` に変えて (Hangover の Mesa と分ける) zip にする。
+  4. strip し、名前を `libEGL_panfrost.so`・`libgallium_panfrost.so`・`libd3dadapter9_panfrost.so`・`libd3d11_panfrost.so` に変えて
+     (Hangover の Mesa と分ける) zip にする (`-Dgallium-nine=true -Dgallium-d3d11=true`)。
 - GitHub Actions (`.github/workflows/build.yml`) が Debian sid のコンテナーで同じ `build.sh` を流す。`v<版>` のタグでは release を作る。
 
 ## 配布の物 (release)

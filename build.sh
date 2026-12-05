@@ -89,6 +89,7 @@ if [ ! -f "$AB/build.ninja" ]; then
         -Dgallium-drivers=panfrost -Dvulkan-drivers= -Dvulkan-layers= -Dtools= -Dvideo-codecs= \
         -Degl=enabled -Dopengl=true -Dgles1=disabled -Dgles2=enabled -Dglx=disabled -Dgbm=disabled \
         -Degl-lib-suffix=_mesa -Dgles-lib-suffix=_mesa \
+        -Dgallium-nine=true -Dgallium-d3d11=true \
         -Dmesa-clc=system -Dprecomp-compiler=system \
         -Dllvm=disabled -Dzstd=disabled -Dlmsensors=disabled -Dperfetto=false -Dxmlconfig=disabled \
         -Dvalgrind=disabled -Dlibunwind=disabled \
@@ -110,6 +111,11 @@ G=$(cd "$AB/src/gallium/targets/dri" && ls libgallium-*.so)
 patchelf --set-soname libEGL_panfrost.so --replace-needed "$G" libgallium_panfrost.so "$D/libEGL_panfrost.so"
 patchelf --set-rpath '$ORIGIN' "$D/libEGL_panfrost.so"
 patchelf --set-soname libgallium_panfrost.so "$D/libgallium_panfrost.so"
+# Gallium Nine (d3dadapter9) と D3D10/11 の frontend (d3d11): Wine の d3d9nine・d3d11gallium が読む。panfrost を中に持つ
+"$NDK_BIN/llvm-strip" --strip-unneeded -o "$D/libd3dadapter9_panfrost.so" "$AB/src/gallium/targets/d3dadapter9/d3dadapter9.so"
+"$NDK_BIN/llvm-strip" --strip-unneeded -o "$D/libd3d11_panfrost.so" "$AB/src/gallium/targets/d3d11/d3d11.so"
+patchelf --set-soname libd3dadapter9_panfrost.so "$D/libd3dadapter9_panfrost.so"
+patchelf --set-soname libd3d11_panfrost.so "$D/libd3d11_panfrost.so"
 cp "$S/docs/license.rst" "$D/LICENSE-mesa.rst"
 {
     echo "$NAME"
@@ -117,7 +123,7 @@ cp "$S/docs/license.rst" "$D/LICENSE-mesa.rst"
     echo "組み方: mesa-panfrost-kbase の build.sh (Android NDK $(sed -n 's/^Pkg.ReleaseName = //p' "$NDK/source.properties")、API $ANDROID_API、$("$LLVM/bin/llvm-config" --version) の LLVM で PC の道具)"
     echo "ライセンス: Mesa のライセンス (主に MIT) は LICENSE-mesa.rst"
     echo
-    for f in libEGL_panfrost.so libgallium_panfrost.so; do
+    for f in libEGL_panfrost.so libgallium_panfrost.so libd3dadapter9_panfrost.so libd3d11_panfrost.so; do
         echo "$f: $(sha256sum "$D/$f" | cut -d' ' -f1)  NEEDED: $(readelf -d "$D/$f" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p' | tr '\n' ' ')"
     done
 } > "$D/BUILD-INFO.txt"

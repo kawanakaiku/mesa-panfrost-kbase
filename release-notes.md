@@ -1,9 +1,13 @@
 Mesa の panfrost (kbase の Mali 用の OpenGL・GLES ドライバー) の Android (arm64、API 28) 向けの配布物。Hangover の部品 `panfrost` が取って `files/components/panfrost/` に置く。
 
 - 元: https://github.com/JimVulkan/mali-panfrost の 8af067e0a48a977334838c97f4a992bbfa100f69 に、この repo の `patches/` を当てたもの。手順は README と `build.sh`。
-- 中身: `libEGL_panfrost.so`・`libgallium_panfrost.so`・Mesa のライセンス (`LICENSE-mesa.rst`、主に MIT)・`BUILD-INFO.txt`。Mesa 以外の物 (Arm の Mali の blob など) は入っていない。
+- 中身: `libEGL_panfrost.so`・`libgallium_panfrost.so`・`libd3dadapter9_panfrost.so` (Gallium Nine)・`libd3d11_panfrost.so` (D3D10/11)・Mesa のライセンス (`LICENSE-mesa.rst`、主に MIT)・`BUILD-INFO.txt`。Mesa 以外の物 (Arm の Mali の blob など) は入っていない。
 - 対象: Arm の kbase の JM の版 (UK 11.11〜11.31) の Mali。確かめたのは Mali-T880 (kbase r26p0、Android 9) の 1 台。
 
 kbase2 (kbase1 から): 窓の交換に sync file を渡す (CPU が GPU を待たない)、Midgard ですぐ clear される深度・ステンシルの書き出しと読み直しをやめる、
 clear だけの batch を次の batch にまとめる、交換した窓の buffer を読み直さない、分岐の消えるループを 128 回まで展開する。
 Mali-T880 (A80Pro) で th15 (wined3d) 30 → 60 fps、wglbench の fill 6.1 → 8.6 fps (端末の素の glbench)。
+
+kbase3 (kbase2 から): Direct3D 9 を Gallium Nine、Direct3D 10/11 を Hangover の gallium の frontend で描く so を足した (どちらも panfrost を中に持つ)。
+Midgard でも geometry shader を compute で真似て、Mali-T880 で Direct3D 11 の feature level 10_1 を名乗る (BC (DXT) は RGBA8 に展開して真似る)。
+kbase の共有の BO を dma-buf で export する。
