@@ -41,6 +41,16 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   3. `0003` kbase: 取り込んだ dma-buf (窓の画像) を STICKY_RESOURCE_MAP で GPU に写したままにする (r22・r26 の kbase は job の間しか写さない)。
   4. `0004` egl/surfaceless: Android の窓 (ANativeWindow) に描く。
   5. `0005` egl/surfaceless: 窓の交換を別のスレッドで行う形を選べるようにする (`HANGOVER_EGL_WINDOW_ASYNC=1`、既定は同期)。
+- 版 kbase2 で足したもの (Hangover の調べ `docs/research/a80pfperf`。Mali-T880 で th15 (wined3d) 30 → 60 fps、重いフラグメントの fill 6.1 → 8.6 fps):
+  6. `0006` kbase: fence-trigger の soft atom に sync の stream (`KBASE_IOCTL_STREAM_CREATE`) を渡す。旧 Android sync の kernel (r2x) はこれが無いと
+     sync file を出さない。提出ごとの選択肢の読み (Android の property) を 1 回に。`PAN_KBASE_STATS=1` で GPU の埋まりを出す。
+  7. `0007` egl/surfaceless: 窓の交換を、そのコマの sync file 付きの `queueBuffer` に (CPU は GPU を待たない。`HANGOVER_EGL_WINDOW_FENCE=0` で前の形)。
+  8. `0008` panfrost: Midgard (v4〜v7) で、依存で出す batch を queue に留め、後の batch を見て、すぐ clear される深度・ステンシルを書き出さず読み直さない。
+     深度・ステンシルは触ったときから追う。clear だけの batch の深度の clear を次の batch へ移し、後でまた clear される色の clear は捨てる。
+     `PAN_DEFER_SUBMIT=0`・`PAN_LAZY_ZS=0`・`PAN_FOLD_CLEAR=0` で前の形。`PAN_BATCH_STATS=1` でパスの数・読み直し・GPU の時間を出す。
+  9. `0009` egl/surfaceless・panfrost: 交換した窓の buffer の中身を捨てる (EGL_BUFFER_DESTROYED)。次のコマの初めに前のコマを読み直さない
+     (`HANGOVER_EGL_WINDOW_DISCARD=0` で前の形)。
+  10. `0010` panfrost/midgard: 展開すると分岐が消えるループは 128 回まで展開する (`max_unroll_iterations_aggressive`)。
 
 ## 組み方
 
