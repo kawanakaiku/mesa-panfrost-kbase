@@ -61,6 +61,20 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   14. `0014` panfrost/midgard: GS の真似の compute shader の直し (T880)。LD/ST のアドレス引数を使う直前に写す、64 ビットの写し、
       NIR register の store の写し、GS の draw の stack の大きさ。
   15. `0015` d3d11: driver が BC (DXT) を読めないとき RGBA8 に展開して真似る、DSV なしの DSA、GLSL の型の表の参照。
+- 版 kbase4 で足したもの (Hangover の調べ `docs/research/a80gs`。A80Pro で Nine と Direct3D 11 の描画を作品で確かめて見つけた不具合):
+  16. `0016` panfrost/kbase: 既定の ION の heap (0・25) で確保できないときは、heap を 1 つずつ試して、確保できたものを覚える
+      (MediaTek の ION には 0 と 25 が無く、共有の BO が作れず Nine が提示できなかった)。
+  17. `0017` panfrost: load_first_vertex (Vulkan の BaseVertex) を sysval で渡す。D3D10/11 の frontend は SV_VertexID を
+      VertexIndex - BaseVertex で作るので、Midgard では頂点の位置が消えていた。
+  18. `0018`〜`0020` nine: 提示の buffer を提示の側 (Hangover の wineandroid) が AHardwareBuffer で確保し、Nine がそれに
+      直接描く (CPU の写しをしない)。Hangover の Wine (12.0-rc1 から) の提示の取り決めと組むため、Hangover の Mesa から写した。
+  19. `0021` nine: pipe->set_context_param を、driver が持つときだけ呼ぶ (panfrost には無く、最初の Present で落ちていた)。
+  20. `0022` panfrost: UBO 0 が本物の buffer でも push の値を CPU の写像から読む (Nine はシェーダーの定数を const uploader の
+      buffer で渡し、push が NULL + offset を読んで、Nine のシェーダーの定数が全部 0 かごみになっていた)。
+  21. `0023` panfrost・nine: Midgard の Direct3D 9 の深度の bias。panfrost は GL のため固定小数の深度の offset_units を 2 倍に
+      しており、Nine の bias が 2 倍効いていた。panfrost が offset_units_unscaled を受け (T880 で測った刻み)、Nine は Midgard で使う。
+  22. `0024` panfrost: half_pixel_center = 0 (Direct3D 9 の整数の画素の中心) を受け、下げた viewport の offset を半画素ずらす
+      (右端の 1 列が描かれていなかった)。
 
 ## 組み方
 

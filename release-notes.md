@@ -11,3 +11,8 @@ Mali-T880 (A80Pro) で th15 (wined3d) 30 → 60 fps、wglbench の fill 6.1 → 
 kbase3 (kbase2 から): Direct3D 9 を Gallium Nine、Direct3D 10/11 を Hangover の gallium の frontend で描く so を足した (どちらも panfrost を中に持つ)。
 Midgard でも geometry shader を compute で真似て、Mali-T880 で Direct3D 11 の feature level 10_1 を名乗る (BC (DXT) は RGBA8 に展開して真似る)。
 kbase の共有の BO を dma-buf で export する。
+
+kbase4 (kbase3 から): MediaTek の ION (既定の heap 0・25 が無い) でも共有の BO を作れるようにした (Nine の提示)。
+D3D10/11 の SV_VertexID (VertexIndex - BaseVertex) の BaseVertex を Midgard でも渡す (頂点の位置が消えていた)。
+Nine: Hangover の Wine 12.0-rc1 の提示 (写しなしの AHardwareBuffer) に合わせ、panfrost で最初の Present に落ちていたのを直した。
+Nine on panfrost (Midgard) の描画: シェーダーの定数、深度の bias、画素の中心を直した (Wine を通さない ninetest で 33 項目すべて OK)。
