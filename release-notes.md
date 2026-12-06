@@ -16,3 +16,7 @@ kbase4 (kbase3 から): MediaTek の ION (既定の heap 0・25 が無い) で�
 D3D10/11 の SV_VertexID (VertexIndex - BaseVertex) の BaseVertex を Midgard でも渡す (頂点の位置が消えていた)。
 Nine: Hangover の Wine 12.0-rc1 の提示 (写しなしの AHardwareBuffer) に合わせ、panfrost で最初の Present に落ちていたのを直した。
 Nine on panfrost (Midgard) の描画: シェーダーの定数、深度の bias、画素の中心を直した (Wine を通さない ninetest で 33 項目すべて OK)。
+
+kbase5 (kbase4 から): Nine on panfrost の速さ。D3DSWAPEFFECT_DISCARD の Present の後に back buffer を invalidate、描き先の一部の範囲の clear を今の pass の中で、
+何も書き戻さない clear だけの pass を出さない、同じ形式のテクスチャーどうしの写し (Nine の StretchRect) を CPU でなく GPU の blit で。
+Mali-T880 (A80Pro) の Nine で、th06 40 → 60 fps (1 コマの CPU 21 → 11.5 ms)、th15 55 → 59 fps、d3dbench D3D9 351 → 376 fps (どれも Hangover の提示の直しと合わせて)。

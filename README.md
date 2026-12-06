@@ -75,6 +75,15 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
       しており、Nine の bias が 2 倍効いていた。panfrost が offset_units_unscaled を受け (T880 で測った刻み)、Nine は Midgard で使う。
   22. `0024` panfrost: half_pixel_center = 0 (Direct3D 9 の整数の画素の中心) を受け、下げた viewport の offset を半画素ずらす
       (右端の 1 列が描かれていなかった)。
+- 版 kbase5 で足したもの (Hangover の調べ `docs/research/a80nine`。A80Pro で Nine が wined3d より遅かった訳。どれも環境変数を 0 にすると前の形):
+  23. `0025` nine: D3DSWAPEFFECT_DISCARD の Present の後に back buffer を invalidate する (wined3d と同じ。tiler が前のコマを読み戻さない)。
+      `NINE_DISCARD_BACK=0` で止める。
+  24. `0026` panfrost: 描き先に付いている面の一部の範囲の clear を、今の render pass の中で四角形として描く (Nine の viewport の範囲の
+      深度の Clear が深度だけの別の pass になり、次の pass が色と深度を読み戻していた。th15 で 1 コマ 11 pass → 6)。`PAN_CLEAR_IN_PASS=0`。
+  25. `0027` panfrost: 何も書き戻さない clear だけの pass を提出しない。`PAN_SKIP_DEAD_PASS=0`。
+  26. `0028` panfrost: 同じ形式 (UNORM (sRGB を除く)・整数の色、MSAA なし) のテクスチャーどうしの resource_copy_region を GPU の blit に
+      (前は両方を map して CPU で写し、GPU を待っていた。Nine の拡大なしの StretchRect・D3D8 の CopyRects。th06 が 40 → 60 fps)。
+      `PAN_GPU_COPY_REGION=0`。
 
 ## 組み方
 
