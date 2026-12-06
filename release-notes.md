@@ -20,3 +20,6 @@ Nine on panfrost (Midgard) の描画: シェーダーの定数、深度の bias�
 kbase5 (kbase4 から): Nine on panfrost の速さ。D3DSWAPEFFECT_DISCARD の Present の後に back buffer を invalidate、描き先の一部の範囲の clear を今の pass の中で、
 何も書き戻さない clear だけの pass を出さない、同じ形式のテクスチャーどうしの写し (Nine の StretchRect) を CPU でなく GPU の blit で。
 Mali-T880 (A80Pro) の Nine で、th06 40 → 60 fps (1 コマの CPU 21 → 11.5 ms)、th15 55 → 59 fps、d3dbench D3D9 351 → 376 fps (どれも Hangover の提示の直しと合わせて)。
+
+kbase6 (kbase5 から): Nine を Hangover の Mesa の Nine に揃えた (描画の重いコマが続くと途中から CSMT にする `NINE_CSMT_AUTO`、コマの統計 `NINE_FRAMESTATS` など。
+Hangover のアプリは panfrost の Nine で `NINE_CSMT_AUTO=1` を既定にする)。kbase の BO の cache の間も CPU の map を残す (返すときの munmap と使い直しの mmap をやめる)。

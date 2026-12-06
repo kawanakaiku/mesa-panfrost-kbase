@@ -84,6 +84,14 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   26. `0028` panfrost: 同じ形式 (UNORM (sRGB を除く)・整数の色、MSAA なし) のテクスチャーどうしの resource_copy_region を GPU の blit に
       (前は両方を map して CPU で写し、GPU を待っていた。Nine の拡大なしの StretchRect・D3D8 の CopyRects。th06 が 40 → 60 fps)。
       `PAN_GPU_COPY_REGION=0`。
+- 版 kbase6 で足したもの (Hangover の調べ `docs/research/ninemain`・`ninepfauto`。A80Pro の Nine の主スレッドの重さとコマの山):
+  27. `0029` nine: Nine を Hangover の Mesa (b55aeadda) に揃える。0013 で持ってきた所 (Hangover の ae6d150d5) から後の Nine の変更を、この repo の
+      0014〜0028 の上にまとめた (違いは 0025 の NINE_DISCARD_BACK だけ)。主なもの: `NINE_CSMT_AUTO=1` (描画の重いコマが続くと途中から CSMT。
+      Hangover のアプリが panfrost の Nine で既定にする)、`NINE_FRAMESTATS=1` (コマの統計)、`NINE_MAX_PENDING`・`NINE_CSMT_FOLLOW`、
+      零コピーの提示の ring の futex の待ち、CSMT の worker の Present、swvp の shader を固定機能で描く、DYNAMIC の buffer の部分 Lock の直し。
+      `p_defines.h` には Nine が見る caps (immediate_buffer_writes・context_thread_handover) と context の param だけを足した (panfrost は立てない)。
+  28. `0030` panfrost/kbase: BO の cache の間も CPU の map を残す (返すときの munmap と使い直しの mmap をやめる。kbase には evictable が無く、
+      中身は解放まで残る)。`PAN_BO_KEEP_MAP=0` で前の形。
 
 ## 組み方
 
@@ -113,7 +121,7 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
 | [v26.3.0-kbase1](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase1) | `mesa-panfrost-kbase-26.3.0-kbase1-arm64.zip` (5,183,439 B) | `9185b32149b8f87030b6e6caca79aecd9f21300358aeb78df3746991cc144cfc` | GitHub Actions ([run 47424129563](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47424129563)、Debian sid・LLVM 22.1.8・NDK r30) |
 
 - release の zip は Actions で組んだもの (PC で組んだものは上げていない)。
-- 中の so の sha256 は zip の `BUILD-INFO.txt` にある。`libEGL_panfrost.so` は組むたびに同じ (kbase1 `c00527bc…`、kbase2〜kbase5 `abecb652…`)。
+- 中の so の sha256 は zip の `BUILD-INFO.txt` にある。`libEGL_panfrost.so` は組むたびに同じ (kbase1 `c00527bc…`、kbase2〜kbase5 `abecb652…`、kbase6 は `p_defines.h` を変えたので別の値)。
   `libgallium_panfrost.so` は組むたびに少し違う (同じ手順の Actions の 2 回・PC で 3 通り)。Hangover は zip の sha256 で照らす。
 
 ## 使い方 (Hangover)
