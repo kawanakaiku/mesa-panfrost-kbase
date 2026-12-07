@@ -27,3 +27,10 @@ Hangover のアプリは panfrost の Nine で `NINE_CSMT_AUTO=1` を既定に�
 kbase7 (kbase6 から): Nine を Hangover の Mesa 37270885f に揃えた。零コピーの back buffer の回しで前のコマの中身を保つ (th06 の枠など、ゲームが
 描かない所に数コマ前の絵が出ていたのを直す。A80Pro の試しのプログラムで枠の点滅 684 → 0 コマ)、NOOVERWRITE の部分 Lock を 64 KiB まで全体の map に、
 swvp の定数の束ね直しの詰め。Present の後の back buffer の invalidate (kbase5) は、零コピーの回しでは写しが済んだ後に。
+
+kbase9 (kbase7 から。kbase8 は出していない): Direct3D 12 の frontend (d3d12fe、Hangover の Wine の d3d12gallium が開く。`libd3d11_panfrost.so` が出す)。
+D3D10/11 の frontend を Hangover の Mesa に揃え、動的な添字の texture の配列を要素ごとに読む (Midgard は添字を捨てていた)。
+Mali-T880 (Midgard) で feature level 11_0: BC4〜BC7 を CPU で展開して真似る、テッセレーション (分割は CPU)、vertex shader の storage buffer、
+compute の 64 ビットのポインターの直し。Midgard のレジスター割り当てで足りない class の値をまとめて分ける・spill する
+(Godot 4.7 の D3D12 の大きい compute shader が 1 つ約 3 分かかり割り当てに失敗していた)、関数の中の配列の動的な添字の展開、Midgard の demote と粗い微分。
+Godot 4.7.2 (D3D12、Forward Mobile) が A80Pro (Mali-T880) で描ける。

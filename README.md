@@ -100,7 +100,7 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   30. `0032` nine: 0025 (NINE_DISCARD_BACK) と zcpreserve の合わせ。零コピーの回しでは、出したコマは次の back buffer へ写す元なので Present の後に
       invalidate せず、写し (または全体の Clear) が済んだ次の回しで invalidate する (panfrost の CPU の写しはタイル・AFBC の valid の無い level を読まない。
       写しの batch が残る間の invalidate は panfrost が中身を忘れない)。零コピーでない swapchain は前と同じく Present の後に。
-- 版 kbase8 で足したもの (Hangover の調べ `docs/research/a80d3d12`。D3D12 の frontend):
+- 版 kbase8 の分 (Hangover の調べ `docs/research/a80d3d12`。D3D12 の frontend。kbase8 は出さず、kbase9 に含めた):
   31. `0033` d3d11, d3d12fe: D3D10/11 の frontend を Hangover の Mesa (4ebc88dba) に揃え、Mesa の D3D12 の frontend (d3d12fe、DXIL を
       dxil-spirv で SPIR-V に) を足す。`libd3d11_panfrost.so` が `d3d12fe_*` も出す (Hangover の Wine の d3d12gallium が開く)。
       meson の選択肢 `gallium-d3d12fe`。Midgard (T880) は FL 11_0 を名乗るが、テッセレーション (HS・DS) と BC6H・BC7 は無い
@@ -108,7 +108,7 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   32. `0034` d3d11: ESSL 3.20 に届かない driver では、動的な添字の texture の配列を要素ごとに読んで選ぶ。Midgard の compiler は
       texture・sampler の番号を命令の語からしか取らず、添字 (texture offset) を捨てて 0 番を読んでいた
       (D3D12 の descriptor table を NonUniformResourceIndex で読むと左右とも t[0])。
-- 次の版 (kbase9 の案、未公開。Hangover の調べ `docs/research/a80fl11`。Midgard で FL 11_0):
+- 版 kbase9 で足したもの (Hangover の調べ `docs/research/a80fl11`・`a80midra`。Midgard で FL 11_0、Godot の D3D12):
   33. `0035` d3d11, d3d12fe: BC4・BC5・BC6H・BC7 を、資源の作りと書き込みのときに CPU で展開して真似する
       (driver が圧縮の形を持たないとき。BC4・BC5 は R8・RG8 の UNORM/SNORM、BC6H は RGBA16F、BC7 は RGBA8 (sRGB も))。
   34. `0036` panfrost: Midgard (v5、kbase だけ) のテッセレーション。vertex・TCS を別の job chain で先に流して待ち、分割は
@@ -118,6 +118,15 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
       kbase の SAME_VA (4 GB より上) のポインターを compute で読むと GPU が落ちる)。
   36. `0038` panfrost: Midgard の vertex shader に storage buffer を 16 (D3D11 の StructuredBuffer・ByteAddressBuffer の SRV。
       Godot の D3D12 の VS が使い、PSO が作れなかった)。
+  37. `0039` panfrost/midgard: レジスター割り当てで同じ class が続けて足りないとき、候補をまとめて分ける・spill する
+      (作業のレジスターは 4 回ごとに 1 つ増やし 16 個まで、特別な class は 32 回までは 1 つずつ、その後 2・4…256 個)。回ごとに shader 全体の
+      生存と干渉を作り直すので、Godot の大きい compute shader は ld/st の class (r26・r27 だけ) の分けを 1 つずつ約 1000 回して、
+      T880 で 1 つに約 3 分かかり `Gave up allocating registers` になっていた → 約 70 回。32 回までに割り当てが済む shader は前と同じ
+      (特別な class を 3 回目からまとめると、d3d11test の GS の真似の 1 つの出力が壊れた。訳は未特定)。
+  38. `0040` d3d11: driver が `indirect_temp_addr` を持たないとき (Midgard)、関数の中の配列の動的な添字を if の木に展開する
+      (GL の state tracker と同じ)。Godot の D3D12 の VS (頂点番号で引く表) で `Unhandled intrinsic load_deref` だった。
+  39. `0041` panfrost/midgard: `demote`・`demote_if` (D3D の discard。Midgard は helper を残せないので discard と同じ) と
+      `ddx/ddy_coarse・_fine` (微分の処理は扱えたが命令の振り分けに無かった) を受ける。Godot の D3D12 の FS で `Unhandled intrinsic` だった。
 
 ## 組み方
 
