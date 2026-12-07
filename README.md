@@ -104,10 +104,20 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   31. `0033` d3d11, d3d12fe: D3D10/11 の frontend を Hangover の Mesa (4ebc88dba) に揃え、Mesa の D3D12 の frontend (d3d12fe、DXIL を
       dxil-spirv で SPIR-V に) を足す。`libd3d11_panfrost.so` が `d3d12fe_*` も出す (Hangover の Wine の d3d12gallium が開く)。
       meson の選択肢 `gallium-d3d12fe`。Midgard (T880) は FL 11_0 を名乗るが、テッセレーション (HS・DS) と BC6H・BC7 は無い
-      (テッセレーションの PSO は作れない、BC7 の資源は作れない)。GS は panfrost の真似。
+      (テッセレーションの PSO は作れない、BC7 の資源は作れない)。GS は panfrost の真似。(kbase9 の案で、meson.build の `gallium-d3d12fe` の読みが d3d11 の `if` の中に入っていたのを外へ出した)
   32. `0034` d3d11: ESSL 3.20 に届かない driver では、動的な添字の texture の配列を要素ごとに読んで選ぶ。Midgard の compiler は
       texture・sampler の番号を命令の語からしか取らず、添字 (texture offset) を捨てて 0 番を読んでいた
       (D3D12 の descriptor table を NonUniformResourceIndex で読むと左右とも t[0])。
+- 次の版 (kbase9 の案、未公開。Hangover の調べ `docs/research/a80fl11`。Midgard で FL 11_0):
+  33. `0035` d3d11, d3d12fe: BC4・BC5・BC6H・BC7 を、資源の作りと書き込みのときに CPU で展開して真似する
+      (driver が圧縮の形を持たないとき。BC4・BC5 は R8・RG8 の UNORM/SNORM、BC6H は RGBA16F、BC7 は RGBA8 (sRGB も))。
+  34. `0036` panfrost: Midgard (v5、kbase だけ) のテッセレーション。vertex・TCS を別の job chain で先に流して待ち、分割は
+      poly の tessellator (OpenCL C) を clang で CPU 用に組んだもので行い、TES (GS の真似の compute)・tiler を batch に足す。
+      既定は D3D12 のプロセス (`WINE_D3D12GALLIUM_DRIVER=panfrost`) だけ有効、`PAN_MIDGARD_TESS=0/1` で上書き。
+  35. `0037` panfrost/midgard: `pack_64_2x32` を半分ずつの split から作る (64 ビットの imov で出すと上の 32 ビットが消え、
+      kbase の SAME_VA (4 GB より上) のポインターを compute で読むと GPU が落ちる)。
+  36. `0038` panfrost: Midgard の vertex shader に storage buffer を 16 (D3D11 の StructuredBuffer・ByteAddressBuffer の SRV。
+      Godot の D3D12 の VS が使い、PSO が作れなかった)。
 
 ## 組み方
 
