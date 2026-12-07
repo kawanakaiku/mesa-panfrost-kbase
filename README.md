@@ -92,6 +92,14 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
       `p_defines.h` には Nine が見る caps (immediate_buffer_writes・context_thread_handover) と context の param だけを足した (panfrost は立てない)。
   28. `0030` panfrost/kbase: BO の cache の間も CPU の map を残す (返すときの munmap と使い直しの mmap をやめる。kbase には evictable が無く、
       中身は解放まで残る)。`PAN_BO_KEEP_MAP=0` で前の形。
+- 版 kbase7 で足したもの (Hangover の調べ `docs/research/pfkbase7`。Nine を Hangover の Mesa 37270885f に揃える):
+  29. `0031` nine: Hangover の Mesa の b55aeadda から 37270885f までの Nine の変更 (Nine の中だけ): 零コピーの back buffer の回しで前のコマの中身を
+      保つ (zcpreserve。th06 の枠など、ゲームが描かない所に数コマ前の絵が出ていた。`NINE_ZC_PRESERVE=0` で前の形)、
+      NOOVERWRITE の部分 Lock を 64 KiB まで全体の map に戻す (virgl だけ変わった所を送る、Wine の test_map_partial_range の Test 4・5)、
+      swvp の定数の束ね直しの詰め・state block の bool の定数の直し。
+  30. `0032` nine: 0025 (NINE_DISCARD_BACK) と zcpreserve の合わせ。零コピーの回しでは、出したコマは次の back buffer へ写す元なので Present の後に
+      invalidate せず、写し (または全体の Clear) が済んだ次の回しで invalidate する (panfrost の CPU の写しはタイル・AFBC の valid の無い level を読まない。
+      写しの batch が残る間の invalidate は panfrost が中身を忘れない)。零コピーでない swapchain は前と同じく Present の後に。
 
 ## 組み方
 
@@ -114,6 +122,7 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
 
 | 版 | zip | sha256 | 組んだ所 |
 |---|---|---|---|
+| [v26.3.0-kbase7](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase7) | `mesa-panfrost-kbase-26.3.0-kbase7-arm64.zip` | (Actions が組んだ後に書く) | GitHub Actions |
 | [v26.3.0-kbase6](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase6) | `mesa-panfrost-kbase-26.3.0-kbase6-arm64.zip` (11,743,689 B) | `23241a721e8440c99b445099773e735af9621dd8fa3fa5ef5b7d0467db275fa0` | GitHub Actions ([run 47718954955](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47718954955)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase5](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase5) | `mesa-panfrost-kbase-26.3.0-kbase5-arm64.zip` (11,727,035 B) | `57eddc643153466032b421640b143bcb33c352ed61e00df5e4526968e1699d26` | GitHub Actions ([run 47625134517](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47625134517)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase4](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase4) | `mesa-panfrost-kbase-26.3.0-kbase4-arm64.zip` (11,721,639 B) | `7191f888953461fa9ce90eeb2bef2683c10a9c6a2d7752801982a2d92e845874` | GitHub Actions ([run 47579588436](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47579588436)、Debian sid・LLVM 22.1.8・NDK r30) |

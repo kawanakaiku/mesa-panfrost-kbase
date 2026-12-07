@@ -23,3 +23,7 @@ Mali-T880 (A80Pro) の Nine で、th06 40 → 60 fps (1 コマの CPU 21 → 11.
 
 kbase6 (kbase5 から): Nine を Hangover の Mesa の Nine に揃えた (描画の重いコマが続くと途中から CSMT にする `NINE_CSMT_AUTO`、コマの統計 `NINE_FRAMESTATS` など。
 Hangover のアプリは panfrost の Nine で `NINE_CSMT_AUTO=1` を既定にする)。kbase の BO の cache の間も CPU の map を残す (返すときの munmap と使い直しの mmap をやめる)。
+
+kbase7 (kbase6 から): Nine を Hangover の Mesa 37270885f に揃えた。零コピーの back buffer の回しで前のコマの中身を保つ (th06 の枠など、ゲームが
+描かない所に数コマ前の絵が出ていたのを直す。A80Pro の試しのプログラムで枠の点滅 684 → 0 コマ)、NOOVERWRITE の部分 Lock を 64 KiB まで全体の map に、
+swvp の定数の束ね直しの詰め。Present の後の back buffer の invalidate (kbase5) は、零コピーの回しでは写しが済んだ後に。
