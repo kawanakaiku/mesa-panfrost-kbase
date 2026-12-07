@@ -100,6 +100,14 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   30. `0032` nine: 0025 (NINE_DISCARD_BACK) と zcpreserve の合わせ。零コピーの回しでは、出したコマは次の back buffer へ写す元なので Present の後に
       invalidate せず、写し (または全体の Clear) が済んだ次の回しで invalidate する (panfrost の CPU の写しはタイル・AFBC の valid の無い level を読まない。
       写しの batch が残る間の invalidate は panfrost が中身を忘れない)。零コピーでない swapchain は前と同じく Present の後に。
+- 版 kbase8 で足したもの (Hangover の調べ `docs/research/a80d3d12`。D3D12 の frontend):
+  31. `0033` d3d11, d3d12fe: D3D10/11 の frontend を Hangover の Mesa (4ebc88dba) に揃え、Mesa の D3D12 の frontend (d3d12fe、DXIL を
+      dxil-spirv で SPIR-V に) を足す。`libd3d11_panfrost.so` が `d3d12fe_*` も出す (Hangover の Wine の d3d12gallium が開く)。
+      meson の選択肢 `gallium-d3d12fe`。Midgard (T880) は FL 11_0 を名乗るが、テッセレーション (HS・DS) と BC6H・BC7 は無い
+      (テッセレーションの PSO は作れない、BC7 の資源は作れない)。GS は panfrost の真似。
+  32. `0034` d3d11: ESSL 3.20 に届かない driver では、動的な添字の texture の配列を要素ごとに読んで選ぶ。Midgard の compiler は
+      texture・sampler の番号を命令の語からしか取らず、添字 (texture offset) を捨てて 0 番を読んでいた
+      (D3D12 の descriptor table を NonUniformResourceIndex で読むと左右とも t[0])。
 
 ## 組み方
 
@@ -115,7 +123,7 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
   2. PC 用の道具 (`mesa_clc`・`vtn_bindgen2`・`panfrost_compile`) を PC の LLVM で組む (panfrost の内部のシェーダーの事前コンパイル用)。
   3. 端末用に `aarch64-linux-android28-clang` で組む (`-Dgallium-drivers=panfrost -Dplatforms= -Degl-native-platform=surfaceless -Dllvm=disabled`)。
   4. strip し、名前を `libEGL_panfrost.so`・`libgallium_panfrost.so`・`libd3dadapter9_panfrost.so`・`libd3d11_panfrost.so` に変えて
-     (Hangover の Mesa と分ける) zip にする (`-Dgallium-nine=true -Dgallium-d3d11=true`)。
+     (Hangover の Mesa と分ける) zip にする (`-Dgallium-nine=true -Dgallium-d3d11=true -Dgallium-d3d12fe=true`)。
 - GitHub Actions (`.github/workflows/build.yml`) が Debian sid のコンテナーで同じ `build.sh` を流す。`v<版>` のタグでは release を作る。
 
 ## 配布の物 (release)

@@ -89,7 +89,7 @@ if [ ! -f "$AB/build.ninja" ]; then
         -Dgallium-drivers=panfrost -Dvulkan-drivers= -Dvulkan-layers= -Dtools= -Dvideo-codecs= \
         -Degl=enabled -Dopengl=true -Dgles1=disabled -Dgles2=enabled -Dglx=disabled -Dgbm=disabled \
         -Degl-lib-suffix=_mesa -Dgles-lib-suffix=_mesa \
-        -Dgallium-nine=true -Dgallium-d3d11=true \
+        -Dgallium-nine=true -Dgallium-d3d11=true -Dgallium-d3d12fe=true \
         -Dmesa-clc=system -Dprecomp-compiler=system \
         -Dllvm=disabled -Dzstd=disabled -Dlmsensors=disabled -Dperfetto=false -Dxmlconfig=disabled \
         -Dvalgrind=disabled -Dlibunwind=disabled \
