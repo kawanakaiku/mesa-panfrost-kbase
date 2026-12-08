@@ -34,3 +34,10 @@ Mali-T880 (Midgard) で feature level 11_0: BC4〜BC7 を CPU で展開して真
 compute の 64 ビットのポインターの直し。Midgard のレジスター割り当てで足りない class の値をまとめて分ける・spill する
 (Godot 4.7 の D3D12 の大きい compute shader が 1 つ約 3 分かかり割り当てに失敗していた)、関数の中の配列の動的な添字の展開、Midgard の demote と粗い微分。
 Godot 4.7.2 (D3D12、Forward Mobile) が A80Pro (Mali-T880) で描ける。
+
+kbase10 (kbase9 から): D3D10/11 の frontend: 同じ族の形式どうしの写しをビットのまま、clip・cull distance を Midgard でも (vec4 の下げで
+vertex shader の入力を clip と取り違えて落ちていたのも直した、cull の印を小さく)、Map の種類の照らしを runtime と同じに、
+GPU の timestamp が無い driver では CPU の時刻で。Mali-T880 で Wine の d3d10core・d3d11 の test_format_compatibility・
+test_resource_access・test_clip_distance・test_combined_clip_and_cull_distances の失敗が 0 件 (kbase9 は合わせて約 900 件)。
+Nine: Present の pSourceRect の範囲だけを出す。panfrost: AFBC の CPU の読み戻しをキャッシュありの dma-buf から (CPU のキャッシュは番地で保守する。既定は Nine だけ、D3D11・D3D12 は `PAN_READ_CACHED=1` で)。
+dxwrapper の窓の Direct3D 7 が Mali-T880 で約 30 → 53 fps。

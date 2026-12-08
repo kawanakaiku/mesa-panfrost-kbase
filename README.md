@@ -128,6 +128,36 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
   39. `0041` panfrost/midgard: `demote`・`demote_if` (D3D の discard。Midgard は helper を残せないので discard と同じ) と
       `ddx/ddy_coarse・_fine` (微分の処理は扱えたが命令の振り分けに無かった) を受ける。Godot の D3D12 の FS で `Unhandled intrinsic` だった。
 
+- 版 kbase10 で足したもの (Hangover の調べ `docs/research/d11fmtpv`・`ddwinblt`。D3D10/11 の形式の写し・clip/cull・Map、Nine の窓の提示):
+  40. `0042` d3d11: 同じ族 (同じ大きさの typeless の仲間) の形式どうしの CopyResource・CopySubresourceRegion をビットのまま写す
+      (Wine の test_format_compatibility。panfrost は形式が違えば CPU の生のビットの写し)。
+  41. `0043` d3d11: SV_ClipDistance・SV_CullDistance の数を合わせ、clip の平面を有効にする。
+  42. `0044` d3d11: cull distance を持たない driver では SV_CullDistance を捨てる (clip だけ残す)。
+  43. `0045` d3d11: vec4 にまとめる下げ (compact_arrays の無い driver) のために clip・cull の配列に gl_ClipDistance・gl_CullDistance の名前を付ける。
+  44. `0046` d3d11: runtime が断る Map の種類 (資源の CPU の権限と合わないもの) を断る。
+  45. `0047` d3d11: CPU の権限を持つ DEFAULT の資源は Map しない (runtime と同じ)。
+  46. `0048` d3d11: DEFAULT の buffer の CPU の権限を Map の照らしのために残す。
+  47. `0049` d3d11: WRITE_NO_OVERWRITE の Map は buffer だけ。
+      (0046〜0049 で Wine の test_resource_access が d3d10core 88 → 0、d3d11 386 → 0 件の失敗)
+  48. `0050` d3d11: 名前を付けるのは clip・cull の varying (VS の出力・FS の入力) だけにする。VS の入力 (VERT_ATTRIB_GENERIC2 = 17) を
+      clip と取り違え、入力が 3 つ以上の vertex shader の作成が落ちていた (0045 の直し)。
+  49. `0051` panfrost: cull distance の印 (panfrost_lower_cull_vs) を -1/1024 から -2^-64 に。負の頂点のそばの角の画素が消えていた。
+      (0043〜0045・0050・0051 で Wine の test_clip_distance・test_combined_clip_and_cull_distances が 4・16 → 0 件の失敗)
+  50. `0052` d3d11: GPU の timestamp のクエリが無い driver では、TIMESTAMP を CPU の時刻で、DISJOINT を 1 GHz の fence のクエリで
+      (panfrost は GPU の timestamp を持つので変わらない。virgl などのため)。
+  51. `0053` nine: Present の pSourceRect の範囲だけを出す (窓の形の dxwrapper (Dd7to9) は back buffer をデスクトップ全体の大きさで作り、
+      描いた範囲を pSourceRect で渡す。前は全体を縮めて出していた)。
+  52. `0054` panfrost: AFBC の資源の CPU の読み戻し (GetRenderTargetData など) を、CPU のキャッシュありの dma-buf (ION) の staging を通す
+      (kbase の普通の BO は CPU のキャッシュが無く、読みが遅い)。`PAN_READ_CACHED=0` で前の道。
+  53. `0055` panfrost: 0054 のキャッシュありの読みの staging を、GPU の写しの前と待ちの後に CPU のキャッシュを番地で掃除・無効化する
+      (`util_flush_inval_range`、aarch64 は DC CIVAC)。Android 9 の Linux 4.4 の ION では `DMA_BUF_IOCTL_SYNC` の無効化が効かず、
+      前に読んだ同じページの古い行を読んでいた (Wine の d3d11 の clip・cull の試験で 1 回に 1〜11 画素が消しの色のまま)。
+      CPU のキャッシュ操作の無い構成ではキャッシュの無い staging のまま。
+  54. `0056` panfrost: 0054 のキャッシュありの読み戻しを、既定では Nine の so (`libd3dadapter9_panfrost.so`) だけで使う。
+      D3D11・D3D12 の so (`libd3d11_panfrost.so`) では、Godot の Direct3D 12 (Wine が毎コマ同じく読み戻す) が Mali-T880 で約 24 → 20 fps に落ちた
+      (読み戻しそのものは速く、時間はカーネルの中に移っていた) ので、前の道を既定にする。どちらも `PAN_READ_CACHED=0/1` で切り替えられる。
+      (0053〜0056 で dxwrapper の窓の Direct3D 7 の試しが Mali-T880 で約 30 → 53 fps)
+
 ## 組み方
 
 ```sh
