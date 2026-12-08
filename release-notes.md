@@ -41,3 +41,9 @@ GPU の timestamp が無い driver では CPU の時刻で。Mali-T880 で Wine 
 test_resource_access・test_clip_distance・test_combined_clip_and_cull_distances の失敗が 0 件 (kbase9 は合わせて約 900 件)。
 Nine: Present の pSourceRect の範囲だけを出す。panfrost: AFBC の CPU の読み戻しをキャッシュありの dma-buf から (CPU のキャッシュは番地で保守する。既定は Nine だけ、D3D11・D3D12 は `PAN_READ_CACHED=1` で)。
 dxwrapper の窓の Direct3D 7 が Mali-T880 で約 30 → 53 fps。
+
+kbase11 (kbase10 から): Nine の D3DSWAPEFFECT_COPY の提示で、GPU の書き終わりの前にバッファーを渡していたのを直した
+(kbase の dma-buf には暗黙の柵が無い)。Nine は提示の待ちの印を最初の Present で必ず渡し、kbase の panfrost は印が 0 のとき flush_resource で書き終わりを待つ。
+表示のバッファーの ring に blit する COPY のコマは、DISCARD と同じく threadpool で柵を待ってから渡す (`NINE_COPY_ASYNC=0` で前の形)。
+印の覚えは device の文脈ごと、Reset は提示の task を待ってから。
+Mali-T880 (A80Pro) の COPY の提示の試しで、前のコマの塊が残るコマが 0 に。dxwrapper の窓の Direct3D 7 は前と同じ約 53 fps。

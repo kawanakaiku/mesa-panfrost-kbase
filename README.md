@@ -158,6 +158,21 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
       (読み戻しそのものは速く、時間はカーネルの中に移っていた) ので、前の道を既定にする。どちらも `PAN_READ_CACHED=0/1` で切り替えられる。
       (0053〜0056 で dxwrapper の窓の Direct3D 7 の試しが Mali-T880 で約 30 → 53 fps)
 
+- 版 kbase11 で足したもの (Hangover の調べ `docs/research/a80ninefence`・`pfkbase11`。Nine の提示の柵):
+  55. `0057` nine: `PIPE_CONTEXT_PARAM_DISABLE_PRESENT_WAIT_FENCE` を最初の Present で必ず一度渡す
+      (前は値が初めの偽から変わるときだけ渡したので、COPY の swapchain は一度も渡さなかった)。
+  56. `0058` panfrost: kbase では、frontend が上の印を 0 で渡したとき、flush_resource でその resource を書く batch を出して書き終わりを待つ
+      (kbase の dma-buf には暗黙の柵が無く、Nine の COPY の提示は GPU の書き終わりの前にバッファーを渡していた。
+      Mali-T880 の窓 640x480 で 160 コマに 1〜2 コマ、前のコマの塊が残った。Wine の CPU の写しの道では 100 枚中 73 枚)。
+      印を渡さない frontend (EGL の窓の道、柵をバッファーと一緒に渡す 0007) は前のまま。`PAN_KBASE_PRESENT_WAIT=0` で待たない、`=1` で印が無くても待つ。
+  57. `0059` nine: COPY でも、表示のバッファーの ring に blit するコマは threadpool で柵を待ってから渡す (DISCARD と同じ)。
+      次の present() の始めで前のコマの task を待つ。0058 の flush_resource の待ちでは CPU と GPU が重ならず
+      窓の Direct3D 7 が約 53 → 39 fps に落ちたので、ring を通るコマはこちらの道 (約 54 fps)。ring を通らない COPY は前のまま (0058 で待つ)。
+      `NINE_COPY_ASYNC=0` で前の形。
+  58. `0060` nine: 0057 の印の覚えを swapchain ごとでなく device の pipe context ごとにする (同じ device の別の swapchain が
+      印を変えると、COPY の swapchain が待ちを頼み直さなかった)。Reset (Resize) は Wine の提示の設定を変える前に threadpool の task を待ち、
+      WASSTILLDRAWING で残ったコマを忘れる (次の Present が描く)。COPY の `D3DPRESENT_DONOTWAIT` は前のコマの task を待たずに WASSTILLDRAWING を返す。
+
 ## 組み方
 
 ```sh
