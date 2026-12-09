@@ -37,7 +37,7 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
 
 - 元: https://github.com/JimVulkan/mali-panfrost の commit `8af067e0a48a977334838c97f4a992bbfa100f69`
   (Mesa 26.3.0-devel に kbase の層 `src/panfrost/lib/kmod/kbase_kmod.c` を足した移植、MIT)。`config.sh` に書いてある。
-- `patches/` (Hangover の調べ `docs/research/a80panfrost` で作ったもの):
+- `patches/` (Hangover の調べ `docs/research/a80panfrost` で作ったもの。12-09 から非公開の repo `kawanakaiku/mesa-panfrost-kbase-patches` に置き、GitHub Actions が読むだけの deploy key (secret `PATCHES_DEPLOY_KEY`) で取って組む。この repo には無い):
   1. `0001` kbase: UK 11.11 (r26p0、Midgard T880) に合わせる (VERSION_CHECK の返りの版、MEM_EXEC_INIT、48 バイトの atom)。API 28 (emutls) で組めるように直す。
   2. `0002` panfrost/v5 (Midgard): スレッドの記憶域の指し先を 2 語から 64 ビットで組む (kbase の SAME_VA の番地は 4GB を超える)。
   3. `0003` kbase: 取り込んだ dma-buf (窓の画像) を STICKY_RESOURCE_MAP で GPU に写したままにする (r22・r26 の kbase は job の間しか写さない)。

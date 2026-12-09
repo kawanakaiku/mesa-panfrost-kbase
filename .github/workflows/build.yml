@@ -20,12 +20,19 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git curl unzip zip patchelf pkg-config bison flex ninja-build meson \
+            ca-certificates git openssh-client curl unzip zip patchelf pkg-config bison flex ninja-build meson \
             python3 python3-mako python3-yaml python3-packaging python3-ply \
             llvm-22-dev libclang-22-dev libclang-cpp22-dev clang-22 libclc-22-dev \
             libllvmspirvlib-22-dev llvm-spirv-22 spirv-tools spirv-tools-dev glslang-tools cmake \
             libelf-dev zlib1g-dev libexpat1-dev gcc g++ file binutils
       - uses: actions/checkout@v4
+      # patches/ は非公開の repo (kawanakaiku/mesa-panfrost-kbase-patches) にある。読むだけの deploy key で取る
+      - name: patches を取る
+        uses: actions/checkout@v4
+        with:
+          repository: kawanakaiku/mesa-panfrost-kbase-patches
+          ssh-key: ${{ secrets.PATCHES_DEPLOY_KEY }}
+          path: patches
       - name: NDK r30 を取る
         run: |
           curl -fsSL -o /tmp/ndk.zip https://dl.google.com/android/repository/android-ndk-r30-linux.zip
