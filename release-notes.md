@@ -1,7 +1,7 @@
 Mesa の panfrost (kbase の Mali 用の OpenGL・GLES ドライバー) の Android (arm64、API 28) 向けの配布物。Hangover の部品 `panfrost` が取って `files/components/panfrost/` に置く。
 
 - 元: https://github.com/JimVulkan/mali-panfrost の 8af067e0a48a977334838c97f4a992bbfa100f69 に、この repo の `patches/` を当てたもの。手順は README と `build.sh`。
-- 中身: `libEGL_panfrost.so`・`libgallium_panfrost.so`・`libd3dadapter9_panfrost.so` (Gallium Nine)・`libd3d11_panfrost.so` (D3D10/11)・Mesa のライセンス (`LICENSE-mesa.rst`、主に MIT)・`BUILD-INFO.txt`。Mesa 以外の物 (Arm の Mali の blob など) は入っていない。
+- 中身: `libEGL_panfrost.so`・`libgallium_panfrost.so`・`libd3dadapter9_panfrost.so` (Gallium Nine)・`libd3d11_panfrost.so` (D3D10/11)・Mesa のライセンス (`LICENSE-mesa.rst`、主に MIT)・`libd3d11_panfrost.so` の中の第三者のコードの表示 (`THIRD-PARTY-NOTICES.txt`、kbase12 から)・`BUILD-INFO.txt`。Mesa 以外の物 (Arm の Mali の blob など) は入っていない。
 - 対象: Arm の kbase の JM の版 (UK 11.11〜11.31) の Mali。確かめたのは Mali-T880 (kbase r26p0、Android 9) の 1 台。
 
 kbase2 (kbase1 から): 窓の交換に sync file を渡す (CPU が GPU を待たない)、Midgard ですぐ clear される深度・ステンシルの書き出しと読み直しをやめる、
@@ -47,3 +47,5 @@ kbase11 (kbase10 から): Nine の D3DSWAPEFFECT_COPY の提示で、GPU の書�
 表示のバッファーの ring に blit する COPY のコマは、DISCARD と同じく threadpool で柵を待ってから渡す (`NINE_COPY_ASYNC=0` で前の形)。
 印の覚えは device の文脈ごと、Reset は提示の task を待ってから。
 Mali-T880 (A80Pro) の COPY の提示の試しで、前のコマの塊が残るコマが 0 に。dxwrapper の窓の Direct3D 7 は前と同じ約 53 fps。
+
+kbase12 (kbase11 から): 配布の zip に `THIRD-PARTY-NOTICES.txt` を足した。`libd3d11_panfrost.so` (D3D10/11・12 の frontend) が含む dxbc-spirv・dxil-spirv と、その中の SPIR-V の headers・bc-decoder・glslang の SPIR-V の builder の著作権の表示とライセンスの文 (MIT・BSD-3-Clause)。kbase9 からこれらを含んでいたのに、表示を添えていなかった。ライブラリーの中身は kbase11 と同じ源から組む。

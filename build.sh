@@ -117,11 +117,31 @@ patchelf --set-soname libgallium_panfrost.so "$D/libgallium_panfrost.so"
 patchelf --set-soname libd3dadapter9_panfrost.so "$D/libd3dadapter9_panfrost.so"
 patchelf --set-soname libd3d11_panfrost.so "$D/libd3d11_panfrost.so"
 cp "$S/docs/license.rst" "$D/LICENSE-mesa.rst"
+# 第三者のコードの表示 (MIT・BSD-3-Clause は、配る物に著作権の表示とライセンスの文を添える)。
+# libd3d11_panfrost.so は D3D10/11 の dxbc-spirv、D3D12 の dxil-spirv (と、その中の bc-decoder・glslang の SPIR-V の builder・
+# SPIR-V の headers) を含む。LICENSE のファイルが無いものは、源の頭の注釈 (ライセンスの文) をそのまま写す。
+F=$S/src/gallium/frontends
+head_comment() { awk 'NR == 1 || /^[[:space:]]*(\/\/|\/\*|\*|\*\*)/ || /^[[:space:]]*$/ { print; next } { exit }' "$1"; }
+{
+    echo "Third-party notices for libd3d11_panfrost.so (the Direct3D 10/11 and 12 frontends)."
+    echo "Mesa itself (all four libraries) is under the licenses in LICENSE-mesa.rst."
+    for e in "file:d3d11/dxbc-spirv/LICENSE:dxbc-spirv (Direct3D 10/11 shaders)" \
+             "head:d3d11/dxbc-spirv/spirv-headers/spirv.hpp:SPIR-V headers (in dxbc-spirv)" \
+             "file:d3d12fe/dxil-spirv/LICENSE.MIT:dxil-spirv (Direct3D 12 shaders)" \
+             "file:d3d12fe/dxil-spirv/third_party/spirv-headers/LICENSE:SPIR-V headers (in dxil-spirv)" \
+             "head:d3d12fe/dxil-spirv/third_party/bc-decoder/llvm_decoder.h:bc-decoder (in dxil-spirv)" \
+             "head:d3d12fe/dxil-spirv/third_party/glslang-spirv/SpvBuilder.h:glslang SPIR-V builder (in dxil-spirv)"; do
+        kind=${e%%:*}; rest=${e#*:}; path=${rest%%:*}; what=${rest#*:}
+        [ -f "$F/$path" ] || { echo "第三者の表示の元が無い: $F/$path" >&2; exit 1; }
+        printf '\n==== %s: src/gallium/frontends/%s ====\n\n' "$what" "$path"
+        if [ "$kind" = file ]; then cat "$F/$path"; else head_comment "$F/$path"; fi
+    done
+} > "$D/THIRD-PARTY-NOTICES.txt"
 {
     echo "$NAME"
     echo "元: $MESA_REPO の $MESA_COMMIT に、mesa-panfrost-kbase の patches/ を当てたもの ($SRC_REV)"
     echo "組み方: mesa-panfrost-kbase の build.sh (Android NDK $(sed -n 's/^Pkg.ReleaseName = //p' "$NDK/source.properties")、API $ANDROID_API、$("$LLVM/bin/llvm-config" --version) の LLVM で PC の道具)"
-    echo "ライセンス: Mesa のライセンス (主に MIT) は LICENSE-mesa.rst"
+    echo "ライセンス: Mesa のライセンス (主に MIT) は LICENSE-mesa.rst、libd3d11_panfrost.so の中の第三者のコード (dxbc-spirv・dxil-spirv など、MIT・BSD-3-Clause) は THIRD-PARTY-NOTICES.txt"
     echo
     for f in libEGL_panfrost.so libgallium_panfrost.so libd3dadapter9_panfrost.so libd3d11_panfrost.so; do
         echo "$f: $(sha256sum "$D/$f" | cut -d' ' -f1)  NEEDED: $(readelf -d "$D/$f" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p' | tr '\n' ' ')"
