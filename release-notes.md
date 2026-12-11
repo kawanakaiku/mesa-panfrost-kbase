@@ -49,3 +49,5 @@ kbase11 (kbase10 から): Nine の D3DSWAPEFFECT_COPY の提示で、GPU の書�
 Mali-T880 (A80Pro) の COPY の提示の試しで、前のコマの塊が残るコマが 0 に。dxwrapper の窓の Direct3D 7 は前と同じ約 53 fps。
 
 kbase12 (kbase11 から): 配布の zip に `THIRD-PARTY-NOTICES.txt` を足した。`libd3d11_panfrost.so` (D3D10/11・12 の frontend) が含む dxbc-spirv・dxil-spirv と、その中の SPIR-V の headers・bc-decoder・glslang の SPIR-V の builder の著作権の表示とライセンスの文 (MIT・BSD-3-Clause)。kbase9 からこれらを含んでいたのに、表示を添えていなかった。ライブラリーの中身は kbase11 と同じ源から組む。
+
+kbase13 (kbase12 から): Nine で、別のバッファーに写して提示する DISCARD のうち、アプリが使う色の描画先が 1 枚の場合に、その描画内容を保持できるようにした。Hangover が A80Pro の Nine に `NINE_KEEP_BACK_BUFFER=1` を渡し、紅魔郷の右 HUD の部分描画を保つ。

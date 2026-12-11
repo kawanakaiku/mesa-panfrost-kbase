@@ -4,7 +4,7 @@ Mesa の panfrost (Arm の Mali の OpenGL・GLES ドライバー) を、Android
 (kbase、`/dev/mali0`) の上で動くように組んだもの。Hangover (Android で Windows のプログラムを動かすアプリ) の
 「ダウンロードの部品」として配る。
 
-この repo に置くのは、元の場所・パッチ・組み方の手順だけ。組んだ so は release の資産 (zip) にする。
+このリポジトリに元の場所と組み方を記載する。パッチは非公開のリポジトリで管理し、組んだ so は release の ZIP として配る。
 
 ## 中身 (release の zip)
 
@@ -17,6 +17,7 @@ Mesa の panfrost (Arm の Mali の OpenGL・GLES ドライバー) を、Android
 | `libd3dadapter9_panfrost.so` | Gallium Nine (Direct3D 9) の d3dadapter9。panfrost を中に持つ (約 15MB)。Wine の d3d9nine が読む (kbase3 から) |
 | `libd3d11_panfrost.so` | Hangover の Mesa の D3D10/11 の gallium の frontend。panfrost を中に持つ (約 17MB)。Wine の d3d11gallium が読む (kbase3 から) |
 | `LICENSE-mesa.rst` | Mesa のライセンス (主に MIT) |
+| `THIRD-PARTY-NOTICES.txt` | Direct3D フロントエンドに含まれる第三者コードの著作権とライセンス (kbase12 から) |
 | `BUILD-INFO.txt` | 元の commit、組んだ道具、各 so の sha256 |
 
 依存は Android の `liblog`・`libnativewindow`・`libm`・`libdl`・`libc` だけ。
@@ -173,6 +174,11 @@ Arm の Mali の blob (libGLES_mali.so など) やほかの物は入っていな
       印を変えると、COPY の swapchain が待ちを頼み直さなかった)。Reset (Resize) は Wine の提示の設定を変える前に threadpool の task を待ち、
       WASSTILLDRAWING で残ったコマを忘れる (次の Present が描く)。COPY の `D3DPRESENT_DONOTWAIT` は前のコマの task を待たずに WASSTILLDRAWING を返す。
 
+- 版 kbase13 で足したもの
+  59. `0061` nine: アプリから見える色の描画先が 1 枚で、別のバッファーに写して提示する DISCARD では、色の描画先を保持できるようにする。
+      A80Pro の Hangover が `NINE_KEEP_BACK_BUFFER=1` を設定すると有効になり、紅魔郷の右 HUD が部分描画で黒く欠ける問題を防ぐ。
+      提示用バッファーの回転と深度の破棄は既存の手順を使う。
+
 ## 組み方
 
 ```sh
@@ -197,6 +203,7 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
 | [v26.3.0-kbase9](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase9) | `mesa-panfrost-kbase-26.3.0-kbase9-arm64.zip` (12,317,522 B) | `9e597d791e9640d62d688609589184b3a97cfae391d314d2b20bae288b602ab2` | GitHub Actions ([run 47867187716](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47867187716)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase10](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase10) | `mesa-panfrost-kbase-26.3.0-kbase10-arm64.zip` (12,323,859 B) | `244087aba371fa6d1574571c19fbe1e0eab48a46d3ee5fccf16d0b8a857d1971` | GitHub Actions ([run 47981923180](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47981923180)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase11](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase11) | `mesa-panfrost-kbase-26.3.0-kbase11-arm64.zip` (12,324,732 B) | `91f3057547106179656d72310ddc88954babf3e33d1147b803431b71da5237b4` | GitHub Actions ([run 48019501601](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/48019501601)、Debian sid・LLVM 22.1.8・NDK r30) |
+| [v26.3.0-kbase12](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase12) | `mesa-panfrost-kbase-26.3.0-kbase12-arm64.zip` (12,333,863 B) | `9ed6113692d698bab16fddd27a8948acbfb45d10dfc59bcd44da64e26c68a30e` | GitHub Actions ([run 48321181226](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/48321181226)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase7](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase7) | `mesa-panfrost-kbase-26.3.0-kbase7-arm64.zip` (11,745,911 B) | `d520e00b89c6f105eb9912b35a8cc712ee29122f22dbfbd19dd42069b2537b5e` | GitHub Actions ([run 47756643698](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47756643698)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase6](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase6) | `mesa-panfrost-kbase-26.3.0-kbase6-arm64.zip` (11,743,689 B) | `23241a721e8440c99b445099773e735af9621dd8fa3fa5ef5b7d0467db275fa0` | GitHub Actions ([run 47718954955](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47718954955)、Debian sid・LLVM 22.1.8・NDK r30) |
 | [v26.3.0-kbase5](https://github.com/kawanakaiku/mesa-panfrost-kbase/releases/tag/v26.3.0-kbase5) | `mesa-panfrost-kbase-26.3.0-kbase5-arm64.zip` (11,727,035 B) | `57eddc643153466032b421640b143bcb33c352ed61e00df5e4526968e1699d26` | GitHub Actions ([run 47625134517](https://github.com/kawanakaiku/mesa-panfrost-kbase/actions/runs/47625134517)、Debian sid・LLVM 22.1.8・NDK r30) |
