@@ -10,6 +10,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/config.sh"
+# 試しの組み (workflow_dispatch・Hangover の scripts/panfrost-sync.sh) は版を上書きできる
+VERSION=${PANFROST_VERSION:-$VERSION}
 W=$(realpath -m "${1:-$HERE/work}")
 O=$(realpath -m "${2:-$HERE/dist}")
 : "${NDK:?NDK に Android NDK (r30) の場所を入れてください}"

@@ -195,6 +195,8 @@ NDK=/path/to/android-ndk-r30 LLVM=/usr/lib/llvm-22 ./build.sh [<作業の場所>
   4. strip し、名前を `libEGL_panfrost.so`・`libgallium_panfrost.so`・`libd3dadapter9_panfrost.so`・`libd3d11_panfrost.so` に変えて
      (Hangover の Mesa と分ける) zip にする (`-Dgallium-nine=true -Dgallium-d3d11=true -Dgallium-d3d12fe=true`)。
 - GitHub Actions (`.github/workflows/build.yml`) が Debian sid のコンテナーで同じ `build.sh` を流す。`v<版>` のタグでは release を作る。
+- 手動の組み (`workflow_dispatch`) は、入力 `patches_ref` (非公開の patches の枝・タグ・commit、既定 main) と `version` (zip の版、空なら `config.sh`) を取り、成果物 (artifact) だけを作る。`build.sh` は環境変数 `PANFROST_VERSION` で版を上書きできる。
+- kbase14 から、Nine・D3D10/11/12 の frontend は Hangover の Mesa に丸ごと合わせる patch (`0100`) を Hangover の `scripts/panfrost-sync.sh` が作り直し、この部品だけの直しをその後ろ (`0101`〜) に当てる。
 
 ## 配布の物 (release)
 
