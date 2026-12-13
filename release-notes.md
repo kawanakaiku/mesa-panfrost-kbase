@@ -51,3 +51,5 @@ Mali-T880 (A80Pro) の COPY の提示の試しで、前のコマの塊が残る�
 kbase12 (kbase11 から): 配布の zip に `THIRD-PARTY-NOTICES.txt` を足した。`libd3d11_panfrost.so` (D3D10/11・12 の frontend) が含む dxbc-spirv・dxil-spirv と、その中の SPIR-V の headers・bc-decoder・glslang の SPIR-V の builder の著作権の表示とライセンスの文 (MIT・BSD-3-Clause)。kbase9 からこれらを含んでいたのに、表示を添えていなかった。ライブラリーの中身は kbase11 と同じ源から組む。
 
 kbase13 (kbase12 から): Nine で、別のバッファーに写して提示する DISCARD のうち、アプリが使う色の描画先が 1 枚の場合に、その描画内容を保持できるようにした。Hangover が A80Pro の Nine に `NINE_KEEP_BACK_BUFFER=1` を渡し、紅魔郷の右 HUD の部分描画を保つ。
+
+kbase14 (kbase13 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa (3c9535a90b) に合わせた (kbase13 の後に Hangover 側で入った Nine 31 本・D3D10/11/12 68 本の直し)。部品だけの直し (Nine の DISCARD の後の invalidate、panfrost の CPU キャッシュの読み戻し) は当て直した。Mali-T880 (A80Pro) の d3dbench D3D9・D3D11、D3D12 の bench、th06・th15 の遊びの場面は kbase13 と同等以上。
