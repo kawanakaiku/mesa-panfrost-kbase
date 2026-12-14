@@ -53,3 +53,5 @@ kbase12 (kbase11 から): 配布の zip に `THIRD-PARTY-NOTICES.txt` を足し�
 kbase13 (kbase12 から): Nine で、別のバッファーに写して提示する DISCARD のうち、アプリが使う色の描画先が 1 枚の場合に、その描画内容を保持できるようにした。Hangover が A80Pro の Nine に `NINE_KEEP_BACK_BUFFER=1` を渡し、紅魔郷の右 HUD の部分描画を保つ。
 
 kbase14 (kbase13 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa (3c9535a90b) に合わせた (kbase13 の後に Hangover 側で入った Nine 31 本・D3D10/11/12 68 本の直し)。部品だけの直し (Nine の DISCARD の後の invalidate、panfrost の CPU キャッシュの読み戻し) は当て直した。Mali-T880 (A80Pro) の d3dbench D3D9・D3D11、D3D12 の bench、th06・th15 の遊びの場面は kbase13 と同等以上。
+
+kbase15 (kbase14 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa (fe4ffe8cbf) に合わせた (kbase14 の後に Hangover 側で入った Nine 18 本・D3D10/11/12 46 本の直し。並べた FL がどれも届かないときに 11_0・11_1 を名乗る既定を含む)。本体の frontend が使う gallium の口 3 つ (blit_rotate・rotate・invalidate_depth_stencil、panfrost は設定しない) を足した。Mali-T880 (A80Pro) で AviUtl2 の D3D11 が wined3d に落ちずに描け、d3dbench D3D9・D3D11、D3D12 の bench、Chromium (ANGLE D3D11)、th15 の遊びの場面は kbase14 と同等。
