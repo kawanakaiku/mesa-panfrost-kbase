@@ -57,3 +57,5 @@ kbase14 (kbase13 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa 
 kbase15 (kbase14 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa (fe4ffe8cbf) に合わせた (kbase14 の後に Hangover 側で入った Nine 18 本・D3D10/11/12 46 本の直し。並べた FL がどれも届かないときに 11_0・11_1 を名乗る既定を含む)。本体の frontend が使う gallium の口 3 つ (blit_rotate・rotate・invalidate_depth_stencil、panfrost は設定しない) を足した。Mali-T880 (A80Pro) で AviUtl2 の D3D11 が wined3d に落ちずに描け、d3dbench D3D9・D3D11、D3D12 の bench、Chromium (ANGLE D3D11)、th15 の遊びの場面は kbase14 と同等。
 
 kbase16 (kbase15 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa (2671959c13) に合わせた (kbase15 の後に Hangover 側で入った Nine 2 本・D3D10/11 11 本の直し: logic op・独立 blend を持たない driver では blend state を作る時点で断る、重なる写しを一時の資源を通す、超えた typed UAV を SSBO の影に、D3DFMT_L16 の代わりの形式など)。本体の frontend が見る gallium の logicop の cap を足し、Midgard (Mali-T6xx〜T8xx) は logicop を申告しないようにした (誤って描く代わりに作る時点で断る)。Mali-T880 (A80Pro) の AviUtl2・Chromium・th15 の遊びの場面・d3dbench D3D9 は kbase15 と同じ、d3dbench D3D11 は約 3% 低い。
+
+kbase17 (kbase16 から): Hangover Mesa 1f2af03c78 の Nine・D3D10/11/12 に同期。UAV・SRV の影の扱いと、入力署名だけの DXBC での入力レイアウト作成を更新。
