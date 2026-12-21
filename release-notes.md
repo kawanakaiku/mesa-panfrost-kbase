@@ -61,3 +61,5 @@ kbase16 (kbase15 から): Nine・D3D10/11/12 の frontend を Hangover の Mesa 
 kbase17 (kbase16 から): Hangover Mesa 1f2af03c78 の Nine・D3D10/11/12 に同期。UAV・SRV の影の扱いと、入力署名だけの DXBC での入力レイアウト作成を更新。
 
 kbase18 (kbase17 から): Hangover の mesa ffc7758c34 の frontend に合わせた (D3D11 の UAV 影の copy shader の sampler・typed buffer UAV の影・暗黙 LOD の影読みなど。Mali-T では暗黙 LOD の影読みを既定で切る)
+
+kbase19 (kbase18 から): Hangover の mesa 777def5bae (muse55〜59・dualsrc の直しを含む) の frontend に合わせた
