@@ -63,3 +63,5 @@ kbase17 (kbase16 から): Hangover Mesa 1f2af03c78 の Nine・D3D10/11/12 に同
 kbase18 (kbase17 から): Hangover の mesa ffc7758c34 の frontend に合わせた (D3D11 の UAV 影の copy shader の sampler・typed buffer UAV の影・暗黙 LOD の影読みなど。Mali-T では暗黙 LOD の影読みを既定で切る)
 
 kbase19 (kbase18 から): Hangover の mesa 777def5bae (muse55〜59・dualsrc の直しを含む) の frontend に合わせた
+
+kbase20 (kbase19 から): Panfrost: 全部が再開インデックスの indexed 描画で頂点数が約 43 億になり A80Pro が落ちる件の直し (空の範囲の描画を捨てる)
